@@ -24,15 +24,26 @@ document.getElementById('today-date').textContent =
 // ============================================================
 // 0. EP 編號辨識 + YouTube 角色關鍵字(集中設定)
 // ============================================================
-const EP_PATTERN = /(?:EP|Ep|ep)[\s.\-]?(\d{1,5})|第\s?(\d{1,5})\s?集/;
-const EP_STRIP_PATTERN = /(?:EP|Ep|ep)[\s.\-]?\d{1,5}|第\s?\d{1,5}\s?集/g;
+const EP_PATTERN = /ep[\s.-]?(\d{1,5})(?!\d)|第\s*(\d{1,5})\s*集|^\s*#\s*(\d{1,5})(?=$|[\s\p{P}\p{S}])/iu;
+const PART_PATTERN = /[(【\[]\s*([上中下])(?:集|篇)?\s*[)】\]]|([上中下])(?:集|篇)(?=$|[\s\p{P}\p{S}])/u;
+const CROSS_PLATFORM_DATE_WINDOW = 3;
 
-function extractEpisodeNumber(title) {
-  if (!title) return { raw: null, key: null, found: false };
-  const m = title.match(EP_PATTERN);
-  if (!m) return { raw: null, key: null, found: false };
-  const num = m[1] || m[2];
-  return { raw: m[0], key: String(parseInt(num, 10)), found: true };
+function parseEpisodeTitle(title, knownPart = '') {
+  const text = title.normalize('NFKC');
+  const ep = text.match(EP_PATTERN);
+  const number = ep ? String(Number(ep[1] || ep[2] || ep[3])) : '';
+  const marker = text.match(PART_PATTERN);
+  const part = marker ? marker[1] || marker[2] : knownPart;
+  // 完整保留副標、來賓與日期，讓同一系列的每一集都有機會區分。
+  const subject = text.replace(EP_PATTERN, '').replace(PART_PATTERN, '')
+    .replace(TITLE_EMOJI_RANGE, '').replace(/[\s|:;,.!?'"()[\]【】「」『』、。—–-]/g, '').toLowerCase();
+  const fallback = number || part ? '' : text;
+  return { number, part, titleKey: part + ':' + (subject || fallback) };
+}
+
+function conflictingEpisodes(a, b) {
+  return (a.number && b.number && a.number !== b.number) ||
+    (a.part && b.part && a.part !== b.part);
 }
 
 const YT_ROLE_KEYWORDS = {
@@ -490,16 +501,14 @@ function parsePlatformCSV(platform, rows) {
     return rows
       .filter(r => r['影片標題'] && r['影片標題'].trim() && r['內容'] !== '總計')
       .map(r => {
-        const ep = extractEpisodeNumber(r['影片標題'].trim());
+        const title = r['影片標題'].trim();
         return {
-          title: r['影片標題'].trim(),
+          title,
           plays: parsePlaysNullable(r['觀看次數']),
           releaseDate: r['影片發布時間'] || '',
           duration: parseInt(r['時間長度']) || 0,
           videoId: r['內容'] || '',
-          epRaw: ep.raw,
-          epKey: ep.key,
-          epFound: ep.found,
+          episode: parseEpisodeTitle(title),
         };
       });
   }
@@ -772,9 +781,10 @@ function matchYtByEpisodeNumber(podcastRows, videoRows) {
   function buildEpMap(rows) {
     const map = new Map();
     rows.forEach(r => {
-      if (!r.epFound) return;
-      if (!map.has(r.epKey)) map.set(r.epKey, []);
-      map.get(r.epKey).push(r);
+      const number = r.episode.number;
+      if (!number) return;
+      if (!map.has(number)) map.set(number, []);
+      map.get(number).push(r);
     });
     return map;
   }
@@ -785,10 +795,10 @@ function matchYtByEpisodeNumber(podcastRows, videoRows) {
   const matched = [];
 
   podcastRows.forEach(p => {
-    if (!p.epFound) return;
-    if (pEpMap.get(p.epKey).length > 1) return; // 本檔重複 EP,不能靠 EP 挑一支(FR-9)
-    const vCands = vEpMap.get(p.epKey) || [];
-    if (vCands.length === 1) {
+    const number = p.episode.number;
+    if (!number || pEpMap.get(number).length > 1) return;
+    const vCands = vEpMap.get(number) || [];
+    if (vCands.length === 1 && !conflictingEpisodes(p.episode, vCands[0].episode)) {
       matched.push({ p, v: vCands[0] });
       usedP.add(p); usedV.add(vCands[0]);
     }
@@ -804,9 +814,15 @@ function matchYtByEpisodeNumber(podcastRows, videoRows) {
 function makeYtCombinedItem(podcastRow, videoRow, status, confidence) {
   const title = podcastRow ? podcastRow.title : videoRow.title;
   const releaseDate = podcastRow ? podcastRow.releaseDate : videoRow.releaseDate;
+  let episode = (podcastRow || videoRow).episode;
+  if (!episode.part && videoRow && videoRow.episode.part) {
+    episode = parseEpisodeTitle(title, videoRow.episode.part);
+  }
   const item = {
     title,
     releaseDate,
+    episode,
+    sources: [podcastRow && 'youtubePodcast', videoRow && 'youtubeVideo'].filter(Boolean),
     youtubePodcast: podcastRow ? podcastRow.plays : null,
     youtubeVideo: videoRow ? videoRow.plays : null,
     videoMatchStatus: status,
@@ -874,12 +890,11 @@ function enterFuzzyReview() {
 
   staged = { merged, fuzzyPairs, dateFrom, dateTo };
 
+  renderFuzzyTable(fuzzyPairs);
   if (fuzzyPairs.length === 0) {
     enterOrphanReview();
     return;
   }
-
-  renderFuzzyTable(fuzzyPairs);
 
   document.getElementById('upload-section').style.display = 'none';
   document.getElementById('ytrole-section').style.display = 'none';
@@ -1034,7 +1049,7 @@ function renderOrphanTable(orphans) {
 
     return `
       <tr>
-        <td><input type="checkbox" class="orphan-cb" data-key="${escapeAttr(d._key)}" checked></td>
+        <td><input type="checkbox" class="orphan-cb" data-key="${escapeHtml(d._key)}" checked></td>
         <td class="episode-title">${escapeHtml(d.title)}</td>
         <td><span class="platform-pill ${pillClass}">${platform}</span></td>
         <td class="num">${num(playValue)}</td>
@@ -1093,20 +1108,17 @@ function showReport() {
 function normalizeTitle(s) {
   if (!s) return '';
   return s
+    .normalize('NFKC')
+    .replace(EP_PATTERN, '')
+    .replace(/#[^\s|]+/g, '')
     .replace(/\s+/g, '')
     .replace(/[\|｜]/g, '|')
     .replace(/[【】\[\]『』「」]/g, '')
     .replace(/[!?。,、:;!?,.:;]/g, '')
     .replace(/\d{4}[.\-\/]\d{1,2}[.\-\/]\d{1,2}/g, '')
-    .replace(EP_STRIP_PATTERN, '')
-    .replace(/[#＃][^\s|]+/g, '')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
     .toLowerCase()
     .trim();
-}
-
-function titleKey(s, length = 15) {
-  return normalizeTitle(s).slice(0, length);
 }
 
 function titleTokens(s) {
@@ -1210,7 +1222,7 @@ function escapeAttr(s) { return String(s || '').replace(/"/g, '&quot;'); }
 // 查證確認 Apple/Spotify/YouTube 四個來源的日期都可能有 ±1 天誤差,沒有一個天生準,
 // 沒理由讓 Apple 跟其他來源不同待遇)。「上線日」欄位旁邊有已知誤差的提示文字,
 // 見 renderTable 表頭。
-// 兩列標題 key 相同(同標題的重複上傳、或標題前 15 字剛好撞在一起)時,數字取較大值,
+// 同一平台重複上傳同一集時，數字取較大值，
 // 不再是「後面的蓋掉前面的」(YouTube 匯出依觀看數由大到小排,後面的小數字會把大數字蓋掉,
 // 實測某節目有 8 集因此少了 4,549 次觀看)。凍牙拍板:取大值。並在 entry._dup 留記號,
 // 讓報表可以標出「這幾集有同標題重複、已取較大值」。
@@ -1221,38 +1233,65 @@ function maxNullable(a, b) {
 }
 
 function mergeFirstPass(apple, spotify, yt) {
-  [apple, spotify, yt].forEach(arr => arr.forEach(item => {
-    item.tokens = titleTokens(item.title);
-    item.dateObj = parseDate(item.releaseDate);
-  }));
+  // 有的平台省略集數。只有完整標題與分集都相同、對應編號唯一，
+  // 該平台沒有另一筆帶編號的同名資料，且已知上架日相近時，才補上編號。
+  const numberedTitles = new Map();
+  for (const [platform, items] of Object.entries({ apple, spotify, yt })) {
+    for (const item of items) {
+      item.episode = item.episode || parseEpisodeTitle(item.title);
+      item.dateObj = parseDate(item.releaseDate);
+      item.sources = item.sources || [platform];
+      const { titleKey, number } = item.episode;
+      if (!number) continue;
+      if (!numberedTitles.has(titleKey)) {
+        numberedTitles.set(titleKey, { number, sources: new Set(), dates: [] });
+      }
+      const known = numberedTitles.get(titleKey);
+      if (known.number !== number) known.number = '';
+      item.sources.forEach(source => known.sources.add(source));
+      if (item.dateObj) known.dates.push(item.dateObj);
+    }
+  }
 
   const map = new Map();
 
+  function entryFor(item) {
+    const { number, part, titleKey } = item.episode;
+    const known = numberedTitles.get(titleKey);
+    let resolvedNumber = number;
+    if (!number && known && known.number && !item.sources.some(source => known.sources.has(source))) {
+      const dateFits = !item.dateObj || !known.dates.length ||
+        known.dates.some(d => dateDiffDays(d, item.dateObj) <= CROSS_PLATFORM_DATE_WINDOW);
+      if (dateFits) resolvedNumber = known.number;
+    }
+    const key = resolvedNumber + ':' + titleKey;
+    if (!map.has(key)) {
+      map.set(key, {
+        _key: key, episode: { number: resolvedNumber, part },
+        _ambiguousNumber: !number && known?.number === '',
+        title: item.title, releaseDate: item.releaseDate, dateObj: item.dateObj,
+        apple: null, spotify: null, youtubePodcast: null, youtubeVideo: null,
+        tokens: titleTokens(item.title), _seen: {},
+      });
+    }
+    const entry = map.get(key);
+    for (const source of item.sources) {
+      if (entry._seen[source]) entry._dup = true;
+      entry._seen[source] = true;
+    }
+    return entry;
+  }
+
   function addByKey(items, platform) {
     items.forEach(item => {
-      const key = titleKey(item.title);
-      if (!key) return;
-      if (!map.has(key)) {
-        map.set(key, {
-          _key: key,
-          title: item.title,
-          releaseDate: item.releaseDate,
-          dateObj: item.dateObj,
-          apple: null, spotify: null, youtubePodcast: null, youtubeVideo: null,
-          tokens: item.tokens,
-        });
-      }
-      const entry = map.get(key);
-      entry._seen = entry._seen || {};
-      if (entry._seen[platform]) entry._dup = true;
-      entry._seen[platform] = true;
+      const entry = entryFor(item);
       entry[platform] = maxNullable(entry[platform], item.plays);
       if (platform === 'apple') {
         entry.title = item.title;
         entry.releaseDate = item.releaseDate;
         entry.dateObj = item.dateObj;
-        entry.tokens = item.tokens;
-      } else if (platform === 'spotify' && !apple.some(a => titleKey(a.title) === key)) {
+        entry.tokens = titleTokens(item.title);
+      } else if (platform === 'spotify' && !entry._seen.apple) {
         entry.title = item.title;
       }
     });
@@ -1264,22 +1303,7 @@ function mergeFirstPass(apple, spotify, yt) {
   // YouTube(已合併 Podcast 版＋影音版,或單一來源)一次要寫入兩個欄位,
   // 不是單一 plays 數字,所以用專門的合併邏輯,不套用泛用的 addByKey。
   yt.forEach(item => {
-    const key = titleKey(item.title);
-    if (!key) return;
-    if (!map.has(key)) {
-      map.set(key, {
-        _key: key,
-        title: item.title,
-        releaseDate: item.releaseDate,
-        dateObj: item.dateObj,
-        apple: null, spotify: null, youtubePodcast: null, youtubeVideo: null,
-        tokens: item.tokens,
-      });
-    }
-    const entry = map.get(key);
-    entry._seen = entry._seen || {};
-    if (entry._seen.yt) entry._dup = true;
-    entry._seen.yt = true;
+    const entry = entryFor(item);
     entry.youtubePodcast = maxNullable(entry.youtubePodcast, item.youtubePodcast);
     entry.youtubeVideo = maxNullable(entry.youtubeVideo, item.youtubeVideo);
     if (item.ytVideoOriginalTitle) entry._ytVideoOriginalTitle = item.ytVideoOriginalTitle;
@@ -1295,7 +1319,6 @@ function mergeFirstPass(apple, spotify, yt) {
 // (YouTube Podcast 版 vs 影音版)。兩者用同一套相似度演算法,差別只在日期視窗:
 // 跨平台維持原本 3 天限制;兩邊都是 YouTube 孤兒時放寬(影音版可能晚幾個月上架)。
 function findFuzzyPairs(merged) {
-  const CROSS_PLATFORM_DATE_WINDOW = 3;
   const SIM_THRESHOLD = 0.25;
   const AMBIGUOUS_MARGIN = 0.08;
   const pairs = [];
@@ -1320,6 +1343,7 @@ function findFuzzyPairs(merged) {
       const entryB = merged[j];
       if (usedKeys.has(entryB._key)) continue;
       if (entryB[pA] !== null) continue; // 對方必須缺孤兒的那個欄位
+      if (conflictingEpisodes(entryA.episode, entryB.episode)) continue;
 
       const bIsOrphanYt = isOrphan(entryB) && isYtPlatform(getPlatform(entryB));
       const bothYt = aIsYt && bIsOrphanYt;
@@ -1336,7 +1360,8 @@ function findFuzzyPairs(merged) {
     }
 
     if (best) {
-      const ambiguous = aIsYt && second && (bestSim - second.sim) < AMBIGUOUS_MARGIN;
+      const ambiguous = entryA._ambiguousNumber || best._ambiguousNumber ||
+        (second && (bestSim - second.sim) < AMBIGUOUS_MARGIN);
       pairs.push({ target: entryA, match: best, sim: bestSim, ambiguous: !!ambiguous, defaultChecked: !ambiguous });
       usedKeys.add(entryA._key);
       usedKeys.add(best._key);
@@ -1856,7 +1881,7 @@ function renderTable(allData) {
     const savedNote = state.notes[d._key] || '';
     const noteCell = `
       ${note ? `<div class="note-tags">${note}</div>` : ''}
-      <textarea class="note-input" data-key="${escapeAttr(d._key)}" rows="1" placeholder="可填備註…">${escapeHtml(savedNote)}</textarea>
+      <textarea class="note-input" data-key="${escapeHtml(d._key)}" rows="1" placeholder="可填備註…">${escapeHtml(savedNote)}</textarea>
     `;
 
     const recentClass = isRecentWeek(d.dateObj) ? ' class="recent-week"' : '';

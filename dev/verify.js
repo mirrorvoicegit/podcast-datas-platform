@@ -60,6 +60,11 @@ async function inspect(page) {
     out.cmpUp = document.querySelectorAll('#data-tbody .cmp-avg.up').length;
     out.cmpDown = document.querySelectorAll('#data-tbody .cmp-avg.down').length;
     out.rows = document.querySelectorAll('#data-tbody tr').length;
+    out.splitEpisodes = [...document.querySelectorAll('#data-tbody tr')]
+      .filter(tr => /^#(29|30)｜/.test(tr.cells[1].textContent.trim()))
+      .map(tr => [tr.cells[1].textContent.trim().slice(0, 3),
+        ...[...tr.cells].slice(2, 6).map(td => Number(td.textContent.replace(/,/g, '').trim()))])
+      .sort();
     out.cmpDash = [...document.querySelectorAll('#data-tbody tr')].filter(tr => {
       const tds = tr.querySelectorAll('td');
       return tds[6] && tds[6].innerText.trim() === '—';
@@ -69,6 +74,8 @@ async function inspect(page) {
 }
 
 function assertReport(r, label) {
+  check(label + '：同名上下集各自保留三平台次數與總計',
+    JSON.stringify(r.splitEpisodes) === JSON.stringify([['#29', 736, 792, 1708, 3236], ['#30', 873, 881, 419, 2173]]));
   check(`${label}:趨勢圖圖例有三個平台`, r.trendLegend && r.trendLegend.length === 3);
   const badFill = (r.trendLegend || []).filter(i => !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(i.fill) && !/^rgba?\(/.test(i.fill));
   check(`${label}:圖例填色都是合法色碼`, badFill.length === 0, badFill.map(i => i.text + '=' + i.fill).join(', '));
@@ -93,6 +100,47 @@ function assertReport(r, label) {
   check('畫面版:全程無 JS 例外', errors.length === 0, errors.join('; '));
   const live = await inspect(page);
   assertReport(live, '畫面版');
+
+  const matching = await page.evaluate(() => {
+    const name = '一起走過城市巷弄與山林步道的四季觀察筆記';
+    const row = title => ({ title, plays: 10, releaseDate: '2026-03-10' });
+    const stayApart = (a, b) => {
+      const merged = mergeFirstPass([row(a)], [row(b)], []);
+      return merged.length === 2 && !findFuzzyPairs(merged).length;
+    };
+    const same = mergeFirstPass([row('＃０６｜' + name + '（上）')], [row('EP.6 ' + name + '（上集）')], []);
+    const missing = mergeFirstPass([row('第6集 ' + name)], [row(name)], []);
+    const unclear = mergeFirstPass([row('#6｜' + name), row('#7｜' + name)], [row(name)], []);
+    const suggestions = findFuzzyPairs(unclear);
+    const tail = mergeFirstPass([row(name + '：春天'), row(name + '：秋天')], [], []);
+    const videoRow = title => parsePlatformCSV('yt', [{ '影片標題': title, '觀看次數': '3' }])[0];
+    const videos = matchYtByEpisodeNumber([videoRow('#6｜' + name + '（上）')], [videoRow('EP6 ' + name + '（下）')]);
+    const bothRoles = mergeFirstPass([], [], [
+      makeYtCombinedItem(videoRow(name), null), makeYtCombinedItem(null, videoRow(name)),
+    ]);
+    const markedVideo = makeYtCombinedItem(videoRow('EP6 ' + name), videoRow('#6｜' + name + '（下）'));
+    const mixed = mergeFirstPass([row('第6集 ' + name + '（上）')], [], [markedVideo]);
+    return {
+      same: same.length === 1 && same[0].spotify === 10 && same[0].apple === 10,
+      noNumber: missing.length === 1 && missing[0].spotify === 10,
+      ambiguous: unclear.length === 3 && suggestions.length === 1 && !suggestions[0].defaultChecked,
+      numbers: stayApart('#6｜' + name, '#7｜' + name),
+      parts: stayApart(name + '（上）', name + '（下）'),
+      suffix: tail.length === 2 && tail.every(d => !d._dup),
+      video: videos.matched.length === 0 && videos.remainP.length === 1 && videos.remainV.length === 1,
+      bothRoles: bothRoles.length === 1 && !bothRoles[0]._dup && bothRoles[0].youtubePodcast === 3 && bothRoles[0].youtubeVideo === 3,
+      videoPart: mixed.length === 2 && !findFuzzyPairs(mixed).length,
+    };
+  });
+  check('同集在不同平台使用全形編號或不同集數格式仍可配對', matching.same);
+  check('某平台省略編號且全標題只有一個編號時仍可配對', matching.noNumber);
+  check('缺編號且同標題對應多集時，保留資料並交由人工勾選', matching.ambiguous);
+  check('同日上架但集數編號不同的同名集數分列', matching.numbers);
+  check('只有上下集標記不同的標題分列', matching.parts);
+  check('無編號的系列長標題以完整副標區分', matching.suffix);
+  check('兩份 YouTube 資料編號相同但上下集不同時分列', matching.video);
+  check('YouTube 兩個版本配對到同一集時分欄計算', matching.bothRoles);
+  check('只有影音版有分集標記時，後續跨平台配對也會採用', matching.videoPart);
 
   // 中位數交叉驗證(v16.1,原為平均):期間=開播至今、孤兒全保留時,state.merged 就是完整資料集,
   // 可用另一條路徑(app.js 自己的 median() 函式)重算比對。

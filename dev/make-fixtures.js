@@ -24,6 +24,11 @@ for (let i = 0; i < 30; i++) {
   });
 }
 
+// 兩集的差別只在集數與長標題末尾的分集標記。
+const seriesTitle = '一起走過城市巷弄與山林步道的四季觀察筆記';
+episodes[28].title = '#29｜' + seriesTitle + '（上）';
+episodes[29].title = '#30｜' + seriesTitle + '（下）';
+
 // 邊角情況設定
 const YT_TITLE_DIFF = new Set([3, 7]);   // 這幾集 YouTube 標題不同(觸發可疑配對)
 const NO_YT = new Set([5, 12]);           // 這幾集沒有 YouTube(缺平台,平均比較該顯示 —)
