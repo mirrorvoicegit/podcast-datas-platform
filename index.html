@@ -195,8 +195,15 @@
     padding: 22px 24px;
   }
   .chrome-extensions .tool-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 8px;
     font-size: 20px;
+  }
+  .extension-icon {
+    flex: 0 0 auto;
+    border-radius: 8px;
   }
   .chrome-extensions .tool-desc {
     min-height: 0;
@@ -384,13 +391,19 @@
     <h2 class="section-heading" id="chrome-extensions-heading">Chrome 擴充套件</h2>
     <div class="tools tools-analysis">
       <article class="tool-card">
-        <h3 class="tool-name">Playmark｜影音審聽</h3>
+        <h3 class="tool-name">
+          <img class="extension-icon" src="assets/playmark-icon.png" width="36" height="36" alt="">
+          <span>Playmark｜影音審聽</span>
+        </h3>
         <p class="tool-desc">直接播放 Google 雲端硬碟裡的音檔和影片，邊聽邊記時間碼，點一下就能跳回要核對的段落。</p>
         <a class="extension-link" href="https://chromewebstore.google.com/detail/playmark-%E2%80%94-%E9%9B%B2%E7%AB%AF%E7%A1%AC%E7%A2%9F%E5%BD%B1%E9%9F%B3%E6%92%AD%E6%94%BE%E5%99%A8/aeaolgdiohoggjpdapfamhleapfkiicg" target="_blank" rel="noopener noreferrer" aria-label="前往 Chrome 線上應用程式商店安裝 Playmark">前往 Chrome 商店安裝</a>
       </article>
 
       <article class="tool-card">
-        <h3 class="tool-name">FolioSwitch｜HTML 報表預覽</h3>
+        <h3 class="tool-name">
+          <img class="extension-icon" src="assets/folioswitch-icon.png" width="36" height="36" alt="">
+          <span>FolioSwitch｜HTML 報表預覽</span>
+        </h3>
         <p class="tool-desc">在 Google 雲端硬碟雙擊 HTML 報表就能預覽，也能切換同資料夾的其他 HTML 檔。適合查看工具箱匯出的收聽報表。</p>
         <a class="extension-link" href="https://chromewebstore.google.com/detail/ebalplomghancjmdjifnfdjgchnkaopn" target="_blank" rel="noopener noreferrer" aria-label="前往 Chrome 線上應用程式商店安裝 FolioSwitch">前往 Chrome 商店安裝</a>
       </article>
