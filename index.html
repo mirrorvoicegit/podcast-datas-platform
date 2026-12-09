@@ -191,6 +191,32 @@
   .tool-cta .arrow { font-size: 15px; transition: transform 0.2s ease; }
   .tool-card:hover .tool-cta .arrow { transform: translateX(4px); }
 
+  .chrome-extensions .tool-card {
+    padding: 22px 24px;
+  }
+  .chrome-extensions .tool-name {
+    margin-bottom: 8px;
+    font-size: 20px;
+  }
+  .chrome-extensions .tool-desc {
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+  .extension-status {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin: 0 0 12px;
+  }
+  .extension-link {
+    align-self: flex-start;
+    margin-top: auto;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+  .extension-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
   /* 工具狀態徽章 */
   .badge {
     display: inline-flex;
@@ -283,6 +309,24 @@
     <div class="masthead-top">鏡好聽專用</div>
     <h1>節目組工具箱</h1>
   </header>
+
+  <section class="chrome-extensions" aria-labelledby="chrome-extensions-heading">
+    <h2 class="section-heading" id="chrome-extensions-heading">Chrome 擴充套件</h2>
+    <div class="tools tools-analysis">
+      <article class="tool-card">
+        <h3 class="tool-name">Playmark｜影音審聽</h3>
+        <p class="tool-desc">直接播放 Google 雲端硬碟裡的音檔和影片，邊聽邊記時間碼，點一下就能跳回要核對的段落。</p>
+        <a class="extension-link" href="https://chromewebstore.google.com/detail/playmark-%E2%80%94-%E9%9B%B2%E7%AB%AF%E7%A1%AC%E7%A2%9F%E5%BD%B1%E9%9F%B3%E6%92%AD%E6%94%BE%E5%99%A8/aeaolgdiohoggjpdapfamhleapfkiicg" target="_blank" rel="noopener noreferrer" aria-label="前往 Chrome 線上應用程式商店安裝 Playmark">前往 Chrome 商店安裝</a>
+      </article>
+
+      <article class="tool-card">
+        <h3 class="tool-name">FolioSwitch｜HTML 報表預覽</h3>
+        <p class="tool-desc">在 Google 雲端硬碟雙擊 HTML 報表就能預覽，也能切換同資料夾的其他 HTML 檔。適合查看工具箱匯出的收聽報表。</p>
+        <p class="extension-status">商店頁若尚未開放，請等 Google 審查通過後再安裝。</p>
+        <a class="extension-link" href="https://chromewebstore.google.com/detail/ebalplomghancjmdjifnfdjgchnkaopn" target="_blank" rel="noopener noreferrer" aria-label="查看 FolioSwitch 的 Chrome 線上應用程式商店頁面">查看 Chrome 商店頁面</a>
+      </article>
+    </div>
+  </section>
 
   <div class="section-heading">收聽數據分析</div>
   <div class="tools tools-analysis">
@@ -394,38 +438,6 @@
         </div>
 
       </div>
-
-      <a href="https://chromewebstore.google.com/detail/playmark-%E2%80%94-%E9%9B%B2%E7%AB%AF%E7%A1%AC%E7%A2%9F%E5%BD%B1%E9%9F%B3%E6%92%AD%E6%94%BE%E5%99%A8/aeaolgdiohoggjpdapfamhleapfkiicg" class="tool-card tool-playmark" target="_blank" rel="noopener noreferrer">
-        <div class="tool-name">
-          Playmark｜審聽工具
-          <span class="badge ready">正式版</span>
-        </div>
-        <div class="tool-desc">
-          一邊播放音檔、一邊做筆記，隨手插入時間碼（timecode）就能回找重點；也可搭配 YouTube 影片學習、整理筆記。
-        </div>
-        <div class="tool-meta">
-          <div class="tool-meta-row">
-            <span class="label">工具類型</span>
-            <span>Chrome 擴充功能</span>
-          </div>
-          <div class="tool-meta-row">
-            <span class="label">支援來源</span>
-            <span>Google 雲端硬碟、YouTube</span>
-          </div>
-          <div class="tool-meta-row">
-            <span class="label">適用情境</span>
-            <span>節目審聽、影音學習</span>
-          </div>
-          <div class="tool-meta-row">
-            <span class="label">使用方式</span>
-            <span>先至 Chrome 商店安裝</span>
-          </div>
-        </div>
-        <div class="tool-cta">
-          <span>前往 Chrome 商店</span>
-          <span class="arrow">→</span>
-        </div>
-      </a>
 
       <a href="https://gemini.google.com/share/c101facb2d8f" class="tool-card tool-apple-cover" target="_blank" rel="noopener noreferrer">
         <div class="tool-name">Apple Podcasts 封面轉換器</div>
