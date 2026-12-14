@@ -225,6 +225,23 @@
   }
   .extension-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
+  @media (width > 768px) {
+    @supports (grid-template-rows: subgrid) {
+      .chrome-extensions .tool-card {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+      .chrome-extensions .tool-name { align-items: flex-start; }
+      .chrome-extensions .tool-name > span {
+        /* 將標題第一行與 36px 圖示置中對齊。 */
+        padding-top: calc((36px - 1.3em) / 2);
+      }
+      .chrome-extensions .extension-link { justify-self: start; }
+    }
+  }
+
   /* 工具狀態徽章 */
   .badge {
     display: inline-flex;
