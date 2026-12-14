@@ -50,12 +50,12 @@
     position: absolute;
     border-radius: 50%;
     filter: blur(70px);
-    opacity: 0.5;
+    opacity: 0.42;
     animation: drift 24s ease-in-out infinite;
   }
-  .blob.b1 { width: 52vw; height: 52vw; top: -18%; left: -12%; background: radial-gradient(circle, #ff8a5c, transparent 70%); }
-  .blob.b2 { width: 48vw; height: 48vw; bottom: -22%; right: -10%; background: radial-gradient(circle, #6a8cff, transparent 70%); animation-delay: -8s; }
-  .blob.b3 { width: 30vw; height: 30vw; top: 32%; right: 18%; background: radial-gradient(circle, #ffd166, transparent 70%); animation-delay: -14s; }
+  .blob.b1 { width: 52vw; height: 52vw; top: -18%; left: -12%; background: radial-gradient(circle, #f59877, transparent 70%); }
+  .blob.b2 { width: 48vw; height: 48vw; bottom: -22%; right: -10%; background: radial-gradient(circle, #8499e4, transparent 70%); animation-delay: -8s; }
+  .blob.b3 { width: 30vw; height: 30vw; top: 32%; right: 18%; background: radial-gradient(circle, #eed17e, transparent 70%); animation-delay: -14s; }
   @keyframes drift {
     0%, 100% { transform: translate(0, 0) scale(1); }
     33% { transform: translate(4%, 6%) scale(1.08); }
@@ -206,6 +206,10 @@
   .tool-icon {
     flex: 0 0 auto;
     border-radius: 8px;
+  }
+  .tool-icon--folioswitch {
+    /* 補足圖檔留白，讓圖案與 Playmark 視覺大小一致。 */
+    padding: 4px;
   }
   .chrome-extensions .tool-desc {
     min-height: 0;
@@ -403,7 +407,7 @@
 
       <article class="tool-card">
         <h3 class="tool-name">
-          <img class="tool-icon" src="assets/folioswitch-icon.png" width="36" height="36" alt="">
+          <img class="tool-icon tool-icon--folioswitch" src="assets/folioswitch-icon.png" width="36" height="36" alt="">
           <span>FolioSwitch｜HTML 報表預覽</span>
         </h3>
         <p class="tool-desc">在 Google 雲端硬碟雙擊 HTML 報表就能預覽，也能切換同資料夾的其他 HTML 檔。適合查看工具箱匯出的收聽報表。</p>
