@@ -108,6 +108,7 @@
   }
 
   .tools-analysis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chrome-extensions .tools-analysis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .tool-card {
     background: var(--glass);
@@ -287,7 +288,7 @@
   @media (max-width: 768px) {
     .container { padding: 48px 24px; }
     .masthead h1 { font-size: 36px; }
-    .tools { grid-template-columns: 1fr; gap: 18px; }
+    .tools, .chrome-extensions .tools-analysis { grid-template-columns: 1fr; gap: 18px; }
     .tool-card { padding: 26px 22px; }
     .blob.b1, .blob.b2 { width: 90vw; height: 90vw; }
   }
@@ -407,6 +408,14 @@
         </h3>
         <p class="tool-desc">在 Google 雲端硬碟雙擊 HTML 報表就能預覽，也能切換同資料夾的其他 HTML 檔。適合查看工具箱匯出的收聽報表。</p>
         <a class="extension-link" href="https://chromewebstore.google.com/detail/ebalplomghancjmdjifnfdjgchnkaopn" target="_blank" rel="noopener noreferrer" aria-label="前往 Chrome 線上應用程式商店安裝 FolioSwitch">前往 Chrome 商店安裝</a>
+      </article>
+      <article class="tool-card">
+        <h3 class="tool-name">
+          <img class="tool-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAI60lEQVR4nO2Za4ydRRnHf8/M+57r3s52u93SdmuptBa0MUYTIDRrgKIEY0BcoCpBBY2GGP2koNamBq+J3BIFC5HIJZqgSCSRCq2w2EpQIEikiS1Cr9vupe2evZw9720eP5yz22730t3uKZ/6T+bDOfPOvP//zDyX9xk4h3OYF+Q9Hnc66FmaFwCho8Nj0yZz9l6xydDR4TGHBZrdg52dliefTMZ+XtjZmRoulfJzJzgDkeGW0X1dvy1P985px5125upEi9auz5uCbkhid50myQfUadOs55gZCiAiQ8Z6u41vnyklpceLO3Ycn42ImV8+Rn7dldegeo86LvDSPl42jfW8efKeCBcnROWAOAgROKAi3+ndse13pxMxvYDqwLZ1l39N1TwgItS1tcR+NiPxaFlcktTUkI216mUzGgehDh/p81ziEE02Htn5wl0ziZiaRHXA4nVXfsIpW61nksKKdkb6j9pS/3E0cbXkfoKMMWSbG6lb1OIGDhx2cRB6ou7mIzv+9vh0IqYSIACL1q/P6UjylvFs+4KVy93AvoM2GB7BplIIE/3dmWzFdP7SRRFeOk3zynZ37J0DJGE0KHire15+vm+qoZNdYkeHBZQyNyEsr1vUkoz0HbXB0AheOgWqqCpUm5EKfeccWu2bqTlX2T0jMj7Hyc36PnEQMHS419Sf1+owpkmsfgXQKrcJmCygtbWiMI5u8FIp9bMZKR09jk2nUDdx3YwIw6US5SDAmNmFB2MM5SBgpDQ6Lv5kqCrG9xk9XsR4nviZtLo4vh4QurpOe4QE0As7O1O9+3v35Bc0tafyOTew75CxKb+y8icRGS6VuOKSj/Ht275IfT6LU4dMQWoCOTEUh0b46ZZH6PrX69TlcuO7coKF4MKIhqVtmkSxDPf2F1N1/sru7duPjnEce3RKXzhYLNahWm88jzFvM+HMixCEIe2L23j4RxtZ0NBM5AKMOb01OKf4JsPDP15Cx+e+Sv9AEd/zJizO2FK6OMF4FlTzMTQCsxNgfF+hPFVXpV+EIIxYff5ymhsaGBgZwFo7eSWnGmsMpWSUlkKBC1a0c+iV10j5/mQBp0CMmfKBeUUj5xxOHdYYrDHk02nGbHMSAQGnEIQhUhXr3Pxzt3mHUxFBRIjimDf37iOIIozIKUeucnQyKZ81S5diqmNqgXkLUMC3lsMDA/z6r8+RuIohnxonnCopz+P7ndezuFA47ZGZLea/A0AYxywuFLjzs58hjGMMEwVUdkRJ+z6tjY3ESYJXo1yqJrMo4BvDqsXLpugVICZKYqAitpaoiQBrDIOlEr9/fSdhFI+fbxEI44RLV69izbKljIYhpvq/qqvJMaqJDVgRRoKAN/fuI06SkwQIo0HIitaFXNS+jMZcDiFFpCG+pEj5HrMIHWdXgABRktDW1MTmDTdWjLjap1Siby6dxrcptr/6b57t2kF/7wF8z+M/b+9nNLbkVKd1v2ddwBhRESHtexN8u4hgjSGKlW/+7D76d7/AdR/Os+qjeQRlw6pmnn7D47GX+/GtwZq5i6iZG+0tFnnouW1E1SMkQDmKuO2q9Wx59A+0FF/gvq9fiDqhHFVyslWiXL6miXUX1HP7E/twDozMrTRRmx1QxbeW1qbGihsVIXGO+myep7btJDn0Ehtv+yD9xwIExRip5ERWcE7ovHgBe/sDNv35EIWcRzIHBTWxgdg5CnV13H71JyueRcAlDt/L8eU7v8vtly2gXEqwAoiQOKWQ83h17whbXurj7huXcfMlC/jNzn56hyJSdvaVm5rUeMZEjAQBo2FIKQhJ1LG/r4egeJDzW+sIqscmZYV82tI9EHLTlv/R2uCRskIh57F2SZZy6ObkmeYl4GSDExjPcQSw1jIaRPgmwfcMKU/40iPvcv/2HlTg6nt3c83aJn7SuYyRwGGt0JC1qFbixFkXoIBX3WpXVaKMGWAluVtYqKesWYqlEBHh1nUtPPhiH6vueJOPLM9z/4Z2jg3G1YDn2H8sxLMyJ090RjagQMqzHOzpI3GOXCZDWM1Cq/xJkoTmfCOL2tfwj93/5PqL67lmbRNpz/DH147zixuWMVxOSJzSkLHsOjzKGwdK5FKGuWTZZ7QDzjmymQy73n6Hjfc+QHFwhDhOiOJ4vCXOUQ5L3HLtp3j0dcdgqUwQKZeurONXX1hOEDuCWMmnDMbAD5/pphQ4rJH5u1EXRQI640l0zpHPZvjlE0/y9LYuGuvqqqn0iWdUlWwqxZ6Dw3z+oXe456b3sXJhGqdKIV9JI/YfDbnzqYM8v2uQxqwlcVMagahzU/KZUoANFpdE3h12cdLkpVOVQMvkAKMK9fk8/ccH6Okf+1w99RlHJp3ipT3KVXf/l6suauBDS3JYA291j/L8rkEOHQ9pzFXJjw8EYy0uSRCkZHx/6ETP9AKUTZvMvs2by62XfHxPVA6W5FqaFGOmL0Q5h+95pGbI750qDRmhFDoef/koytHxvnza0JTzJpKnshZ+PuuGe/oN1uw9svXZ/qnWcbINvPiiARBr/xQHocRBpLlCIy6Mpv0MVFXcDA0gcWANFPIezSc138pE8iK4OCbdUI861Wi0LNazz4DMsrBVKR5J2caPoa53+EifqWtrcV4mTRJFlUU4w6YIiTKhKSf6pUreGEvj0jYdOtwrzrmSwT5IpbA1qewxlRdSOjtNsatrQMR+wyXODBw47JpXtrtsoREXxbgwwkU1bmFEEkWk6+toWb1CB7t74iROrDHmju6/P3eAzk4DTBJw+vL6ZZd/T8XcZYyh/rzW2FhrotKouDiecfjcoBhr8XNZVdQNdfd5SZwg6u47smP7t+ZeXj9VxLorbnGqPxeVVi+Txs9lsJ6H1uhOThBckhCNlolKZUCLiPygZ8f2+8/8guMUEQs7Otqs+re6OPm0Ju79itajM8eKWUEBIyowIta+a633FxeGD/e80rUXNhnYPGO574wu+c674toFnkkaghnKj7NGGdKZDKGNho9s3do3/v8sL/nmApnrFegZofKOWac487norrWQE8nsOZzDe4f/A3YXvktEEqqfAAAAAElFTkSuQmCC" width="36" height="36" alt="">
+          <span>鏡好聽 CMS 編輯防呆</span>
+        </h3>
+        <p class="tool-desc">編輯 CMS 時提醒未儲存的變更，提供浮動保存按鈕及文字複製、剪下、純文字貼上功能。</p>
+        <a class="extension-link" href="https://chromewebstore.google.com/detail/gemeddcdakneoghnhkgepkknpnjdmlfm" target="_blank" rel="noopener noreferrer" aria-label="前往 Chrome 線上應用程式商店安裝鏡好聽 CMS 編輯防呆">前往 Chrome 商店安裝</a>
       </article>
     </div>
   </section>
